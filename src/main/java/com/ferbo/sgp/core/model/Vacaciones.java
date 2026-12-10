@@ -2,8 +2,9 @@
 package com.ferbo.sgp.core.model;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Objects;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -22,25 +23,25 @@ public class Vacaciones implements Serializable {
 	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     @Column(name = "id_vacaciones")
-    private Integer idVacaciones;
+    private Integer id;
     
     @Column(name = "fh_inicio")
-    private Date fechainicio;
+    private LocalDate fechaInicio;
     
     @Column(name = "fh_fin")
-    private Date fechafin;
+    private LocalDate fechaFin;
     
     @Column(name = "nu_dias_totales")
-    private Integer diastotales;
+    private Integer diasTotales;
     
     @Column(name = "nu_dias_tomados")
-    private Integer diastomados;
+    private Integer diasTomados;
     
     @Column(name = "st_prima_pagada")
-    private Boolean primapagada;
+    private Boolean primaPagada;
     
     @Column(name = "st_dias_pend_pagados")
-    private Boolean diaspendientespagados;
+    private Boolean diasPendientesPagados;
     
     @Column(name = "nu_dias_pagados")
     private Integer diasPagados;
@@ -48,78 +49,105 @@ public class Vacaciones implements Serializable {
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_empleado", referencedColumnName = "id_empleado")
     private Empleado empleado;
+    
+    @Override
+    public String toString() {
+        return "Vacaciones{" + "idVacaciones=" + id + ", fechainicio=" + fechaInicio + ", fechafin=" + fechaFin + ", diastotales=" + diasTotales + ", diastomados=" + diasTomados + ", primapagada=" + primaPagada + ", diaspendientespagados=" + diasPendientesPagados + '}';
+    }
+
+    @Override
+    public int hashCode() {
+    	if(this.id == null)
+    		return System.identityHashCode(this);
+        return Objects.hashCode(this.id);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final Vacaciones other = (Vacaciones) obj;
+        return Objects.equals(this.id, other.id);
+    }
 
     public Vacaciones() {
     }
 
-    public Vacaciones(Integer idVacaciones) {
-        this.idVacaciones = idVacaciones;
+    public Vacaciones(Integer id) {
+        this.id = id;
     }
 
-    public Vacaciones(Integer idVacaciones, Date fechainicio, Date fechafin, Integer diastotales, Integer diastomados, Boolean primapagada, Boolean diaspendientespagados) {
-        this.idVacaciones = idVacaciones;
-        this.fechainicio = fechainicio;
-        this.fechafin = fechafin;
-        this.diastotales = diastotales;
-        this.diastomados = diastomados;
-        this.primapagada = primapagada;
-        this.diaspendientespagados = diaspendientespagados;
+    public Vacaciones(Integer idVacaciones, LocalDate fechaInicio, LocalDate fechaFin, Integer diasTotales, Integer diasTomados, Boolean primaPagada, Boolean diasPendientesPagados) {
+        this.id = idVacaciones;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.diasTotales = diasTotales;
+        this.diasTomados = diasTomados;
+        this.primaPagada = primaPagada;
+        this.diasPendientesPagados = diasPendientesPagados;
     }
 
-    public Integer getIdVacaciones() {
-        return idVacaciones;
+    public Integer getId() {
+        return id;
     }
 
-    public void setIdVacaciones(Integer idVacaciones) {
-        this.idVacaciones = idVacaciones;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
-    public Date getFechainicio() {
-        return fechainicio;
+    public LocalDate getFechaInicio() {
+        return fechaInicio;
     }
 
-    public void setFechainicio(Date fechainicio) {
-        this.fechainicio = fechainicio;
+    public void setFechaInicio(LocalDate fechaInicio) {
+        this.fechaInicio = fechaInicio;
     }
 
-    public Date getFechafin() {
-        return fechafin;
+    public LocalDate getFechaFin() {
+        return fechaFin;
     }
 
-    public void setFechafin(Date fechafin) {
-        this.fechafin = fechafin;
+    public void setFechaFin(LocalDate fechaFin) {
+        this.fechaFin = fechaFin;
     }
 
-    public Integer getDiastotales() {
-        return diastotales;
+    public Integer getDiasTotales() {
+        return diasTotales;
     }
 
-    public void setDiastotales(Integer diastotales) {
-        this.diastotales = diastotales;
+    public void setDiasTotales(Integer diasTotales) {
+        this.diasTotales = diasTotales;
     }
 
-    public Integer getDiastomados() {
-        return diastomados;
+    public Integer getDiasTomados() {
+        return diasTomados;
     }
 
-    public void setDiastomados(Integer diastomados) {
-        this.diastomados = diastomados;
+    public void setDiasTomados(Integer diasTomados) {
+        this.diasTomados = diasTomados;
     }
 
-    public Boolean getPrimapagada() {
-        return primapagada;
+    public Boolean getPrimaPagada() {
+        return primaPagada;
     }
 
-    public void setPrimapagada(Boolean primapagada) {
-        this.primapagada = primapagada;
+    public void setPrimapagada(Boolean primaPagada) {
+        this.primaPagada = primaPagada;
     }
 
-    public Boolean getDiaspendientespagados() {
-        return diaspendientespagados;
+    public Boolean getDiasPendientesPagados() {
+        return diasPendientesPagados;
     }
 
-    public void setDiaspendientespagados(Boolean diaspendientespagados) {
-        this.diaspendientespagados = diaspendientespagados;
+    public void setDiasPendientesPagados(Boolean diasPendientesPagados) {
+        this.diasPendientesPagados = diasPendientesPagados;
     }
 
     public Integer getDiasPagados() {
@@ -137,33 +165,4 @@ public class Vacaciones implements Serializable {
     public void setEmpleado(Empleado empleado) {
         this.empleado = empleado;
     }
-    
-    @Override
-    public String toString() {
-        return "Vacaciones{" + "idVacaciones=" + idVacaciones + ", fechainicio=" + fechainicio + ", fechafin=" + fechafin + ", diastotales=" + diastotales + ", diastomados=" + diastomados + ", primapagada=" + primapagada + ", diaspendientespagados=" + diaspendientespagados + '}';
-    }
-
-    @Override
-    public int hashCode() {
-        int hash = 3;
-        hash = 97 * hash + Objects.hashCode(this.idVacaciones);
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final Vacaciones other = (Vacaciones) obj;
-        return Objects.equals(this.idVacaciones, other.idVacaciones);
-    }
-    
-    
 }

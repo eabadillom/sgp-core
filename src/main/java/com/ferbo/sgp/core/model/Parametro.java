@@ -65,6 +65,8 @@ public class Parametro implements Serializable {
 
 	@Override
 	public int hashCode() {
+		if(this.id == null)
+			return System.identityHashCode(this);
 		return Objects.hash(id);
 	}
 

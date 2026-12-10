@@ -30,6 +30,33 @@ public class Planta implements Serializable{
     @Basic(optional = false)
     @Column(name = "activo")
     private short activo;
+    
+    @Override
+    public int hashCode() {
+    	if(this.id == null)
+    		return System.identityHashCode(this);
+        return Objects.hash(this.id);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final Planta other = (Planta) obj;
+        return Objects.equals(this.id, other.id);
+    }
+
+    @Override
+    public String toString() {
+        return "Planta{" + "id=" + id + ", descripcion=" + descripcion + ", activo=" + activo + '}';
+    }
 
     public Planta() {
     }
@@ -61,32 +88,4 @@ public class Planta implements Serializable{
     public void setActivo(short activo) {
         this.activo = activo;
     }
-
-    @Override
-    public int hashCode() {
-        int hash = 7;
-        hash = 23 * hash + Objects.hashCode(this.id);
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final Planta other = (Planta) obj;
-        return Objects.equals(this.id, other.id);
-    }
-
-    @Override
-    public String toString() {
-        return "Planta{" + "id=" + id + ", descripcion=" + descripcion + ", activo=" + activo + '}';
-    }
-    
 }

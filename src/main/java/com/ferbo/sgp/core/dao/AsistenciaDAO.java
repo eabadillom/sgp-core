@@ -1,6 +1,8 @@
 package com.ferbo.sgp.core.dao;
 
+import java.time.LocalDate;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 import javax.persistence.EntityManager;
@@ -10,7 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.ferbo.sgp.core.model.Asistencia;
-import java.util.List;
+import com.ferbo.sgp.core.model.Empleado;
 
 public class AsistenciaDAO extends BaseDAO<Asistencia, Integer> {
 
@@ -22,6 +24,26 @@ public class AsistenciaDAO extends BaseDAO<Asistencia, Integer> {
 
 	public AsistenciaDAO() {
 		super(Asistencia.class);
+	}
+	
+	public Optional<Asistencia> buscar(Empleado empleado, LocalDate fecha) {
+		Asistencia model = null;
+		EntityManager em = null;
+		
+		try {
+			em = this.getEntityManager();
+			model = em.createQuery("SELECT a FROM Asistencia a WHERE a.empleado = :empleado AND a.fecha = :fecha", this.modelClass)
+					.setParameter("empleado", empleado)
+					.setParameter("fecha", fecha)
+					.getSingleResult()
+					;
+			
+			return Optional.of(model);
+		} catch(NoResultException ex) {
+			return Optional.empty();
+		} finally {
+			this.close(em);
+		}
 	}
 
 	public Optional<Asistencia> buscarPorEmpleadoFechaEntrada(Integer idEmpleado, Date fechaEntradaInicio,
@@ -37,7 +59,7 @@ public class AsistenciaDAO extends BaseDAO<Asistencia, Integer> {
 					.setParameter("fechaEntradaFin", fechaEntradaFin)
 					.getSingleResult();
 			log.debug("IdEmpleado: {}", model.getEmpleado().getId());
-			log.debug("Estatus: {}", model.getEstatus().getId());
+			log.debug("Estatus: {}", model.getStatus().getId());
 		} catch (NoResultException ex) {
 			log.warn("No se encontró registro de asistencia para idEmpleado {}", idEmpleado);
 		} catch (Exception ex) {

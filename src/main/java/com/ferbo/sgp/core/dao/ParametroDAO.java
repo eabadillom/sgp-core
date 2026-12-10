@@ -1,5 +1,7 @@
 package com.ferbo.sgp.core.dao;
 
+import java.util.Optional;
+
 import javax.persistence.EntityManager;
 
 import org.apache.logging.log4j.LogManager;
@@ -11,11 +13,15 @@ public class ParametroDAO extends BaseDAO<Parametro, Integer> {
 	
 	private static Logger log = LogManager.getLogger(ParametroDAO.class);
 
-	public ParametroDAO(Class<Parametro> modelClass) {
+	private ParametroDAO(Class<Parametro> modelClass) {
 		super(modelClass);
 	}
 	
-	public Parametro buscarPorClave(String clave) {
+	public ParametroDAO() {
+		super(Parametro.class);
+	}
+	
+	public Optional<Parametro> buscarPorClave(String clave) {
 		Parametro model = null;
 		EntityManager em = null;
 		try {
@@ -24,12 +30,14 @@ public class ParametroDAO extends BaseDAO<Parametro, Integer> {
 					.setParameter("clave", clave)
 					.getSingleResult()
 					;
+			
+			return Optional.of(model);
 		} catch(Exception ex) {
 			log.warn("Problema para obtener el parametro: {}", clave);
+			return Optional.empty();
 		} finally {
 			close(em);
 		}
-		return model;
 	}
 
 }

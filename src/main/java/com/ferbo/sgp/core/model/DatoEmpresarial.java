@@ -3,8 +3,10 @@ package com.ferbo.sgp.core.model;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Objects;
+
 import javax.persistence.Basic;
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -29,11 +31,11 @@ public class DatoEmpresarial implements Serializable{
     
     @Basic(optional = false)
     @Column(name = "fh_ingreso")
-    private Date fechaIngreso;
+    private LocalDate fechaIngreso;
 
     @Basic(optional = true)
     @Column(name = "fh_baja")
-    private Date fechaBaja;
+    private LocalDate fechaBaja;
 
     @Basic(optional = true)
     @Column(name = "nu_nss")
@@ -49,11 +51,11 @@ public class DatoEmpresarial implements Serializable{
 
     @Basic(optional = true)
     @Column(name = "tm_entrada")
-    private Date horaEntrada;
+    private LocalTime horaEntrada;
 
     @Basic(optional = true)
     @Column(name = "tm_salida")
-    private Date horaSalida;
+    private LocalTime horaSalida;
 
     @Basic(optional = true)
     @Column(name = "nu_tolerancia")
@@ -102,6 +104,29 @@ public class DatoEmpresarial implements Serializable{
     @ManyToOne
     @JoinColumn(name = "id_planta", referencedColumnName = "id_planta")
     private Planta planta;
+    
+    @Override
+    public int hashCode() {
+    	if(this.id == null)
+    		return System.identityHashCode(this);
+        
+        return Objects.hashCode(this.id);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final DatoEmpresarial other = (DatoEmpresarial) obj;
+        return Objects.equals(this.id, other.id);
+    }
 
     public DatoEmpresarial() {
     }
@@ -110,7 +135,7 @@ public class DatoEmpresarial implements Serializable{
         this.id = id;
     }
 
-    public DatoEmpresarial(Date fechaIngreso, Date fechaBaja, String nss, String rfc, BigDecimal salarioDiario, Date horaEntrada, Date horaSalida, Integer minutosTolerancia, Boolean sindicalizado, Boolean confianza, Boolean diaLunes, Boolean diaMartes, Boolean diaMiercoles, Boolean diaJueves, Boolean diaViernes, Boolean diaSabado, Boolean diaDomingo, String motivobaja) {
+    public DatoEmpresarial(LocalDate fechaIngreso, LocalDate fechaBaja, String nss, String rfc, BigDecimal salarioDiario, LocalTime horaEntrada, LocalTime horaSalida, Integer minutosTolerancia, Boolean sindicalizado, Boolean confianza, Boolean diaLunes, Boolean diaMartes, Boolean diaMiercoles, Boolean diaJueves, Boolean diaViernes, Boolean diaSabado, Boolean diaDomingo, String motivobaja) {
         this.fechaIngreso = fechaIngreso;
         this.fechaBaja = fechaBaja;
         this.nss = nss;
@@ -139,19 +164,19 @@ public class DatoEmpresarial implements Serializable{
         this.id = id;
     }
 
-    public Date getFechaIngreso() {
+    public LocalDate getFechaIngreso() {
         return fechaIngreso;
     }
 
-    public void setFechaIngreso(Date fechaIngreso) {
+    public void setFechaIngreso(LocalDate fechaIngreso) {
         this.fechaIngreso = fechaIngreso;
     }
 
-    public Date getFechaBaja() {
+    public LocalDate getFechaBaja() {
         return fechaBaja;
     }
 
-    public void setFechaBaja(Date fechaBaja) {
+    public void setFechaBaja(LocalDate fechaBaja) {
         this.fechaBaja = fechaBaja;
     }
 
@@ -179,19 +204,19 @@ public class DatoEmpresarial implements Serializable{
         this.salarioDiario = salarioDiario;
     }
 
-    public Date getHoraEntrada() {
+    public LocalTime getHoraEntrada() {
         return horaEntrada;
     }
 
-    public void setHoraEntrada(Date horaEntrada) {
+    public void setHoraEntrada(LocalTime horaEntrada) {
         this.horaEntrada = horaEntrada;
     }
 
-    public Date getHoraSalida() {
+    public LocalTime getHoraSalida() {
         return horaSalida;
     }
 
-    public void setHoraSalida(Date horaSalida) {
+    public void setHoraSalida(LocalTime horaSalida) {
         this.horaSalida = horaSalida;
     }
 
@@ -290,30 +315,4 @@ public class DatoEmpresarial implements Serializable{
     public void setPlanta(Planta planta) {
         this.planta = planta;
     }
-    
-    
-
-    @Override
-    public int hashCode() {
-        int hash = 5;
-        hash = 47 * hash + Objects.hashCode(this.id);
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final DatoEmpresarial other = (DatoEmpresarial) obj;
-        return Objects.equals(this.id, other.id);
-    }
-    
-    
 }

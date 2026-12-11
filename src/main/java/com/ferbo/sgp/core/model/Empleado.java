@@ -247,4 +247,12 @@ public class Empleado implements Serializable {
 		return "Empleado{" + "id=" + id + ", nombre=" + nombre + ", primerApellido=" + primerApellido
 				+ ", segundoApellido=" + segundoApellido + '}';
 	}
+
+	public List<Asistencia> getAsistencias() {
+		return asistencias;
+	}
+
+	public void setAsistencias(List<Asistencia> asistencias) {
+		this.asistencias = asistencias;
+	}
 }

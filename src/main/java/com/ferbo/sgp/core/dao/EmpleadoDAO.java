@@ -1,15 +1,16 @@
-
 package com.ferbo.sgp.core.dao;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import javax.persistence.EntityManager;
+import javax.persistence.TypedQuery;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import com.ferbo.sgp.core.model.Empleado;
 import com.ferbo.sgp.tools.exceptions.SGPException;
-
-import java.util.Date;
-import java.util.List;
-import javax.persistence.EntityManager;
-import javax.persistence.TypedQuery;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 
 public class EmpleadoDAO extends BaseDAO<Empleado, Integer>{
@@ -36,7 +37,7 @@ public class EmpleadoDAO extends BaseDAO<Empleado, Integer>{
             
             for(Empleado empleadoaux : modelList){
                 log.debug("Datos empresariales del empleado: " + empleadoaux.getDatoEmpresarial());
-                log.debug("Vacaciones del empleado: " + empleadoaux.getVacacion());
+                log.debug("Vacaciones del empleado: " + empleadoaux.getVacaciones());
             }
             
             log.info("Finaliza el proceso de obntener todos los empleados");
@@ -53,7 +54,7 @@ public class EmpleadoDAO extends BaseDAO<Empleado, Integer>{
         return modelList;
     }
 
-	public List<Empleado> buscarActivos(Date fecha) {
+	public List<Empleado> buscarActivos(LocalDate fecha) {
 		List<Empleado> modelList = null;
 		EntityManager em = null;
 		

@@ -2,31 +2,32 @@ package com.ferbo.sgp.core.model;
 
 import java.io.Serializable;
 import java.util.Objects;
+
 import javax.persistence.Basic;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 @Entity
 @Table(name = "cat_estatus_registro")
-@NamedQueries({
-    @NamedQuery(name = "EstatusAsistencia.findAll", query = "SELECT ea FROM EstatusAsistencia ea"),
-    @NamedQuery(name = "EstatusAsistencia.findByCodigo", query = "SELECT ea FROM EstatusAsistencia ea WHERE ea.codigo = :codigo")
-})
-public class EstatusAsistencia implements Serializable {
-
-    public static final String ST_REG_EN_TIEMPO = "T";
-    public static final String ST_REG_RETARDO = "R";
-    public static final String ST_REG_FALTA = "F";
-    public static final String ST_REG_JUSTIFICADO = "J";
-    public static final String ST_REG_VACACIONES = "V";
+@NamedQuery(name = "EstatusAsistencia.findAll", query = "SELECT ea FROM AsistenciaStatus ea")
+public class AsistenciaStatus implements Serializable {
+	
+    public static final String ST_REG_EN_TIEMPO                 = "T";
+    public static final String ST_REG_RETARDO                   = "R";
+    public static final String ST_REG_FALTA                     = "F";
+    public static final String ST_REG_JUSTIFICADO               = "J";
+    public static final String ST_REG_VACACIONES                = "V";
     public static final String ST_REG_ASISTENCIA_DIA_NO_LABORAL = "X";
-    public static final String ST_REG_PERMISO = "P";
+    public static final String ST_REG_PERMISO                   = "P";
+    public static final String ST_REG_DESCANSO                  = "D";
+    public static final String ST_REG_INCAPACIDAD               = "I";
+    public static final String ST_REG_DESCANSO_OBLIGATORIO      = "O";
+    public static final String ST_REG_DESCANSO_NO_OBLIGATORIO   = "N";
 
     private static final long serialVersionUID = 1L;
 
@@ -42,16 +43,16 @@ public class EstatusAsistencia implements Serializable {
     
     @Basic(optional = false)
     @Column(name = "codigo")
-    private String codigo;
+    private String clave;
     
     @Basic(optional = false)
     @Column(name = "activo")
     private short activo;
 
-    public EstatusAsistencia() {
+    public AsistenciaStatus() {
     }
 
-    public EstatusAsistencia(Integer id) {
+    public AsistenciaStatus(Integer id) {
         this.id = id;
     }
 
@@ -71,12 +72,12 @@ public class EstatusAsistencia implements Serializable {
         this.descripcion = descripcion;
     }
 
-    public String getCodigo() {
-        return codigo;
+    public String getClave() {
+        return clave;
     }
 
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
+    public void setClave(String clave) {
+        this.clave = clave;
     }
 
     public short getActivo() {
@@ -89,9 +90,9 @@ public class EstatusAsistencia implements Serializable {
 
     @Override
     public int hashCode() {
-        int hash = 7;
-        hash = 43 * hash + Objects.hashCode(this.id);
-        return hash;
+    	if(this.id == null)
+    		return System.identityHashCode(this);
+    	return Objects.hashCode(this.id);
     }
 
     @Override
@@ -105,13 +106,13 @@ public class EstatusAsistencia implements Serializable {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        final EstatusAsistencia other = (EstatusAsistencia) obj;
+        final AsistenciaStatus other = (AsistenciaStatus) obj;
         return Objects.equals(this.id, other.id);
     }
 
     @Override
     public String toString() {
-        return "EstatusAsistencia{" + "id=" + id + ", descripcion=" + descripcion + ", codigo=" + codigo + ", activo=" + activo + '}';
+        return "EstatusAsistencia{" + "id=" + id + ", descripcion=" + descripcion + ", codigo=" + clave + ", activo=" + activo + '}';
     }
  
 }

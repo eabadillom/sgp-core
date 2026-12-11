@@ -1,5 +1,7 @@
 package com.ferbo.sgp.core.business;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -9,38 +11,52 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.ferbo.sgp.core.dao.AsistenciaDAO;
+import com.ferbo.sgp.core.dao.AsistenciaStatusDAO;
 import com.ferbo.sgp.core.dao.EmpleadoDAO;
-import com.ferbo.sgp.core.dao.EstatusAsistenciaDAO;
 import com.ferbo.sgp.core.dao.ParametroDAO;
 import com.ferbo.sgp.core.model.Asistencia;
+import com.ferbo.sgp.core.model.AsistenciaStatus;
 import com.ferbo.sgp.core.model.DiaNoLaboral;
 import com.ferbo.sgp.core.model.Empleado;
-import com.ferbo.sgp.core.model.EstatusAsistencia;
 import com.ferbo.sgp.core.model.Parametro;
 import com.ferbo.sgp.core.model.Vacaciones;
 import com.ferbo.sgp.tools.exceptions.SGPException;
 import com.ferbo.sgp.tools.time.DateTool;
 
 
+
+/**Esta clase contiene la lógica de negocio para generar información relacionada al
+ * empleado (Vacaciones, ausencias, dias de descanso.
+ * 
+ * @deprecated Desde la versión 1.0.0 de {@code sgp-core} Esta clase contiene lógica
+ *             de negocio que no pertenece al núcleo de datos. Por favor, mueva esta
+ *             implementación a la capa de servicio del repositorio que la consume,
+ *             utilizando únicamente los modelos y DAOs base de {@code sgp-core}.
+ *             Será eliminada en futuras versiones mayores.
+ */
+@Deprecated
 public class EmpleadoBL {
 
     private static final Logger log = LogManager.getLogger(EmpleadoBL.class);
 
+    @Deprecated
     public static List<Empleado> obtenerEmpleados() throws SGPException {
         EmpleadoDAO empleadodao = new EmpleadoDAO();
         return empleadodao.obtenerTodos();
     }
     
+    @Deprecated
     public static List<Empleado> obtenerEmpleadosActivos(Date fecha)
     throws SGPException {
     	List<Empleado> empleados = null;
     	EmpleadoDAO empleadoDAO = new EmpleadoDAO();
     	
-    	empleados = empleadoDAO.buscarActivos(fecha);
+    	empleados = empleadoDAO.buscarActivos(DateTool.toLocalDate(fecha));
     	
     	return empleados;
     }
 
+    @Deprecated
     public static void generarAnioVacaciones(Empleado empleado) throws SGPException {
 
         if (empleado.getDatoEmpresarial().getFechaIngreso() == null) {
@@ -51,37 +67,41 @@ public class EmpleadoBL {
             throw new SGPException("El empleado " + empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido() + " ya no trabaja en la empresa");
         }
 
-        int aniotmp = DateTool.getAnio(empleado.getDatoEmpresarial().getFechaIngreso());
-        int mestmp = DateTool.getMes(empleado.getDatoEmpresarial().getFechaIngreso());
-        int diatmp = DateTool.getDia(empleado.getDatoEmpresarial().getFechaIngreso());
+        //int aniotmp = DateTool.getAnio(DateTool.toDate(empleado.getDatoEmpresarial().getFechaIngreso()));
+        int anioTmp = empleado.getDatoEmpresarial().getFechaIngreso().getYear();
+        //int mestmp = DateTool.getMes(DateTool.toDate(empleado.getDatoEmpresarial().getFechaIngreso()));
+        int mesTmp = empleado.getDatoEmpresarial().getFechaIngreso().getMonth().getValue();
+        //int diatmp = DateTool.getDia(DateTool.toDate(empleado.getDatoEmpresarial().getFechaIngreso()));
+        int diaTmp = empleado.getDatoEmpresarial().getFechaIngreso().getDayOfMonth();
 
-        Date fechaaux = DateTool.getDate(aniotmp, mestmp, diatmp);
+        LocalDate fechaaux = LocalDate.of(anioTmp, mesTmp, diaTmp);
 
-        if (!empleado.getVacacion().isEmpty()) {
-            fechaaux = empleado.getVacacion().get(empleado.getVacacion().size() - 1).getFechafin();
+        if (!empleado.getVacaciones().isEmpty()) {
+        	//fechaaux = DateTool.toDate(empleado.getVacaciones().get(empleado.getVacaciones().size() - 1).getFechaFin());
+            fechaaux = empleado.getVacaciones().get(empleado.getVacaciones().size() - 1).getFechaFin();
         }
 
-        while (fechaaux.before(DateTool.now())) {
-            Date fechainicio = null;
-            Date fechafin = null;
-            Date fechatmp = null;
+        while (fechaaux.isBefore(LocalDate.now())) {
+            LocalDate fechaInicio = null;
+            LocalDate fechaFin = null;
+            LocalDate fechatmp = null;
 
             int dias = 0;
 
-            if (empleado.getVacacion().isEmpty()) {
-                fechainicio = fechaaux;
-                fechafin = DateTool.addYear(fechaaux, 1);
-                ParametroDAO parametroDAO = new ParametroDAO(Parametro.class);
-                Parametro parametro = parametroDAO.buscarPorClave("DIVAC");
+            if (empleado.getVacaciones().isEmpty()) {
+                fechaInicio = fechaaux;
+                fechaFin = fechaaux.plusYears(1);
+                ParametroDAO parametroDAO = new ParametroDAO();
+                Parametro parametro = parametroDAO.buscarPorClave("DIVAC").get();
                 String sDias = parametro.getValor();
                 dias = Integer.parseInt(sDias);
             } else {
-                dias = empleado.getVacacion().get(empleado.getVacacion().size() - 1).getDiastotales();
-                fechatmp = empleado.getVacacion().get(empleado.getVacacion().size() - 1).getFechafin();
-                fechainicio = DateTool.addDay(fechatmp, 1);
-                fechafin = DateTool.addYear(fechainicio, 1);
+                dias = empleado.getVacaciones().get(empleado.getVacaciones().size() - 1).getDiasTotales();
+                fechatmp = empleado.getVacaciones().get(empleado.getVacaciones().size() - 1).getFechaFin();
+                fechaInicio = fechatmp.plusDays(1);
+                fechaFin = fechaInicio.plusYears(1);
 
-                int tamanio = empleado.getVacacion().size() + 1;
+                int tamanio = empleado.getVacaciones().size() + 1;
 
                 if (tamanio >= 2 && tamanio <= 5) {
                     dias = dias + 2;
@@ -92,27 +112,27 @@ public class EmpleadoBL {
                 }
             }
 
-            fechafin = DateTool.addDay(fechafin, -1);
+            fechaFin = fechaFin.minusYears(1);
 
             Vacaciones ultimasvacaciones = new Vacaciones();
 
-            ultimasvacaciones.setFechainicio(fechainicio);
-            ultimasvacaciones.setFechafin(fechafin);
-            ultimasvacaciones.setDiastotales(dias);
+            ultimasvacaciones.setFechaInicio(fechaInicio);
+            ultimasvacaciones.setFechaFin(fechaFin);
+            ultimasvacaciones.setDiasTotales(dias);
             ultimasvacaciones.setEmpleado(empleado);
-            ultimasvacaciones.setDiastomados(0);
+            ultimasvacaciones.setDiasTomados(0);
             ultimasvacaciones.setDiasPagados(0);
             ultimasvacaciones.setPrimapagada(Boolean.FALSE);
-            ultimasvacaciones.setDiaspendientespagados(Boolean.FALSE);
+            ultimasvacaciones.setDiasPendientesPagados(Boolean.FALSE);
 
-            if (empleado.getVacacion().isEmpty()) {
+            if (empleado.getVacaciones().isEmpty()) {
                 List<Vacaciones> vacaciones = new ArrayList<Vacaciones>();
                 vacaciones.add(ultimasvacaciones);
-                empleado.setVacacion(vacaciones);
+                empleado.setVacaciones(vacaciones);
             } else {
-                empleado.getVacacion().add(ultimasvacaciones);
+                empleado.getVacaciones().add(ultimasvacaciones);
             }
-            fechaaux = fechafin;
+            fechaaux = fechaFin;
         }
     }
 
@@ -123,6 +143,7 @@ public class EmpleadoBL {
      * @param empleado
      * @return
      */
+    @Deprecated
     public static List<String> diasLaboralesPorSemana(Empleado empleado) {
         List<String> diasLaboralesEmpleado = new ArrayList<String>();
 
@@ -157,6 +178,7 @@ public class EmpleadoBL {
         return diasLaboralesEmpleado;
     }
 
+    @Deprecated
     public static void empleadoTieneDiasLaborales(Empleado empleado) throws SGPException {
 
         if (empleado == null) {
@@ -173,18 +195,18 @@ public class EmpleadoBL {
 
     }
 
+    @Deprecated
     public static boolean empleadoAsisteEnDiaDescanso(Empleado empleado) {
 
         List<DiaNoLaboral> diasDescanso = DiaNoLaboralBL.diasDecansoAnioVigente("MX");
         List<String> diasLaboralesEmpleado = new ArrayList<String>();
         String diaLaborando = DateTool.getDiaSemana(DateTool.now());
-        Date hoy = DateTool.now();
-        DateTool.resetTime(hoy);
-
+        LocalDate hoy = LocalDate.now();
+        
         diasLaboralesEmpleado = diasLaboralesPorSemana(empleado);
 
         for (DiaNoLaboral diaDescanso : diasDescanso) {
-            if (diaDescanso.getFecha().compareTo(hoy) == 0 && diaDescanso.getOficial()) {
+            if (diaDescanso.getFecha().compareTo(hoy) == 0 && diaDescanso.getObligatorio()) {
                 return true;
             }
         }
@@ -196,9 +218,10 @@ public class EmpleadoBL {
         return false;
     }
 
+    @Deprecated
     public static void generarAusencia(Empleado empleado) throws SGPException {
         AsistenciaDAO asistenciaDAO = new AsistenciaDAO();
-        EstatusAsistenciaDAO estatusAsistenciaDAO = new EstatusAsistenciaDAO();
+        AsistenciaStatusDAO estatusAsistenciaDAO = new AsistenciaStatusDAO();
 
         Date hoy = DateTool.now();
         Date ayerInicio = DateTool.addDay(hoy, -1);
@@ -210,7 +233,7 @@ public class EmpleadoBL {
         Optional<Asistencia> oAsistencia = null;
         Asistencia asistenciaAyer = null;
         Date diaAsistencia = null;
-        EstatusAsistencia statusAusencia = null;
+        AsistenciaStatus statusAusencia = null;
         String diaSemana = null;
         
         try {
@@ -221,7 +244,7 @@ public class EmpleadoBL {
 			
         	
         	if (  (empleado.getDatoEmpresarial().getFechaBaja() != null)
-        		&& (empleado.getDatoEmpresarial().getFechaBaja().compareTo(new Date()) > 0) ) {
+        		&& (empleado.getDatoEmpresarial().getFechaBaja().compareTo(LocalDate.now()) > 0) ) {
 				return;
 			}
         	
@@ -260,9 +283,9 @@ public class EmpleadoBL {
 			
 			statusAusencia = estatusAsistenciaDAO.buscarPorCodigo("F");
 			asistenciaAyer.setEmpleado(empleado);
-			asistenciaAyer.setFechaEntrada(diaAsistencia);
-			asistenciaAyer.setFechaSalida(diaAsistencia);
-			asistenciaAyer.setEstatus(statusAusencia);
+			asistenciaAyer.setFechaEntrada(DateTool.toLocalDateTime(diaAsistencia));
+			asistenciaAyer.setFechaSalida(DateTool.toLocalDateTime(diaAsistencia));
+			asistenciaAyer.setStatus(statusAusencia);
 			
 			asistenciaDAO.guardar(asistenciaAyer);
         	
@@ -272,54 +295,56 @@ public class EmpleadoBL {
         }
     }
 
+    @Deprecated
     public static void generarDiaNoLaboral(Empleado empleado) throws SGPException {
 
         Date horaInicio = DateTool.getManianaDate();
 
         Date horaFin = DateTool.getManianaDate();
         
-        asignarHorarioDeEmpleadoARegistro(empleado, horaInicio, horaFin);
+//        asignarHorarioDeEmpleadoARegistro(empleado, horaInicio, DateTool.toLocalDateTime(horaFin).with(empleado.getDatoEmpresarial().getHoraSalida()));
 
         AsistenciaDAO asistenciaDAO = new AsistenciaDAO();
 
-        EstatusAsistenciaDAO estatusAsistenciaDAO = new EstatusAsistenciaDAO();
+        AsistenciaStatusDAO estatusAsistenciaDAO = new AsistenciaStatusDAO();
 
-        EstatusAsistencia status = estatusAsistenciaDAO.buscarPorCodigo("D");
+        AsistenciaStatus status = estatusAsistenciaDAO.buscarPorCodigo("D");
 
-        Asistencia asistencia = crearAsistencia(empleado, status, horaInicio, horaFin);
+        Asistencia asistencia = crearAsistencia(empleado, status, DateTool.toLocalDateTime(horaInicio), DateTool.toLocalDateTime(horaFin));
 
         asistenciaDAO.guardar(asistencia);
 
         log.info("Día no laboral, generado exitosamente para el empleado: {} {} {}", empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido());
     }
 
-    private static  void asignarHorarioDeEmpleadoARegistro(Empleado empleado, Date horaInicio, Date horaFin) {
+//    private static  void asignarHorarioDeEmpleadoARegistro(Empleado empleado, Date horaInicio, Date horaFin) {
+//
+//        if (empleado == null) {
+//            log.error("El empleado no puede ser vacío. Se pasa al siguente empleado.");
+//            return;
+//        }
+//
+//        Date horaEntrada = empleado.getDatoEmpresarial().getHoraEntrada();
+//
+//        if (horaEntrada == null) {
+//            log.warn("El empleado {} {} {} no tiene una hora de entrada asignada, favor de actualizar. Se le asigna una por defecto.", empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido());
+//            DateTool.setTime(horaInicio, 7, 0, 0, 0);
+//        } else {
+//            DateTool.setTime(horaInicio, DateTool.getHora(horaEntrada), 0, 0);
+//        }
+//
+//        Date horaSalida = empleado.getDatoEmpresarial().getHoraSalida();
+//
+//        if (horaSalida == null) {
+//            log.warn("El empleado {} {} {} no tiene una hora de salida asignada, favor de actualizar. Se le asigna una por defecto.", empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido());
+//            DateTool.setTime(horaFin, 16, 0, 0, 0);
+//        } else {
+//            DateTool.setTime(horaFin, DateTool.getHora(horaSalida), 0, 0);
+//        }
+//        
+//    }
 
-        if (empleado == null) {
-            log.error("El empleado no puede ser vacío. Se pasa al siguente empleado.");
-            return;
-        }
-
-        Date horaEntrada = empleado.getDatoEmpresarial().getHoraEntrada();
-
-        if (horaEntrada == null) {
-            log.warn("El empleado {} {} {} no tiene una hora de entrada asignada, favor de actualizar. Se le asigna una por defecto.", empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido());
-            DateTool.setTime(horaInicio, 7, 0, 0, 0);
-        } else {
-            DateTool.setTime(horaInicio, DateTool.getHora(horaEntrada), 0, 0);
-        }
-
-        Date horaSalida = empleado.getDatoEmpresarial().getHoraSalida();
-
-        if (horaSalida == null) {
-            log.warn("El empleado {} {} {} no tiene una hora de salida asignada, favor de actualizar. Se le asigna una por defecto.", empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido());
-            DateTool.setTime(horaFin, 16, 0, 0, 0);
-        } else {
-            DateTool.setTime(horaFin, DateTool.getHora(horaSalida), 0, 0);
-        }
-        
-    }
-
+    @Deprecated
     public static void generarDiaDescanso(Empleado empleado) throws SGPException {
 
         if (empleado == null) {
@@ -357,17 +382,17 @@ public class EmpleadoBL {
 
         AsistenciaDAO asistenciaDAO = new AsistenciaDAO();
 
-        EstatusAsistenciaDAO estatusAsistenciaDAO = new EstatusAsistenciaDAO();
+        AsistenciaStatusDAO estatusAsistenciaDAO = new AsistenciaStatusDAO();
 
         Date horaInicio = DateTool.getManianaDate();
         
         Date horaFin = DateTool.getManianaDate();
 
-        asignarHorarioDeEmpleadoARegistro(empleado, horaInicio, horaFin);
+//        asignarHorarioDeEmpleadoARegistro(empleado, horaInicio, horaFin);
 
-        EstatusAsistencia estatusAsistencia = estatusAsistenciaDAO.buscarPorCodigo("D");
+        AsistenciaStatus estatusAsistencia = estatusAsistenciaDAO.buscarPorCodigo("D");
 
-        Asistencia asistencia = crearAsistencia(empleado, estatusAsistencia, horaInicio, horaFin);
+        Asistencia asistencia = crearAsistencia(empleado, estatusAsistencia, DateTool.toLocalDateTime(horaInicio).with(empleado.getDatoEmpresarial().getHoraEntrada()), DateTool.toLocalDateTime(horaFin).with(empleado.getDatoEmpresarial().getHoraSalida()));
         
         asistenciaDAO.guardar(asistencia);
 
@@ -375,18 +400,20 @@ public class EmpleadoBL {
 
     }
 
-    private static Asistencia crearAsistencia(Empleado empleado, EstatusAsistencia estatusAsistencia, Date horaIncio, Date horaFin) throws SGPException {
+    @Deprecated
+    private static Asistencia crearAsistencia(Empleado empleado, AsistenciaStatus estatusAsistencia, LocalDateTime horaIncio, LocalDateTime horaFin) throws SGPException {
 
         Asistencia asistencia = new Asistencia();
 
         asistencia.setEmpleado(empleado);
-        asistencia.setEstatus(estatusAsistencia);
+        asistencia.setStatus(estatusAsistencia);
         asistencia.setFechaEntrada(horaIncio);
         asistencia.setFechaSalida(horaFin);
 
         return  asistencia;
     }
 
+    @Deprecated
     private static List<String> getDiasDescansoPorEmpleado(List<String> diasLoborables) {
 
         List<String> diasDescanso = new ArrayList<>();

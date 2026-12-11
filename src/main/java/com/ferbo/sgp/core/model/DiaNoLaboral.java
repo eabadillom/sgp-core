@@ -1,7 +1,7 @@
 package com.ferbo.sgp.core.model;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Objects;
 
 import javax.persistence.Basic;
@@ -12,15 +12,12 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
-import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 @Entity
 @Table(name = "cat_dia_no_laboral")
-@NamedQueries({
-	@NamedQuery(name = "DiaNoLaboral.buscaPorPeriodo", query = "SELECT d FROM DiaNoLaboral d WHERE d.pais.clave = :clavePais AND (d.fecha >= :fechaInicio AND d.fecha <= :fechaFin) ORDER BY d.fecha ASC")
-})
+@NamedQuery(name = "DiaNoLaboral.buscaPorPeriodo", query = "SELECT d FROM DiaNoLaboral d WHERE d.pais.clave = :clavePais AND (d.fecha >= :fechaInicio AND d.fecha <= :fechaFin) ORDER BY d.fecha ASC")
 public class DiaNoLaboral implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -32,7 +29,7 @@ public class DiaNoLaboral implements Serializable {
 	private Integer id;
 	
 	@Column(name = "fh_fecha")
-	private Date fecha;
+	private LocalDate fecha;
 	
 	@Column(name = "nb_descripcion")
 	private String descripcion;
@@ -43,7 +40,7 @@ public class DiaNoLaboral implements Serializable {
 	
 	@Column(name = "st_oficial")
 	@Basic(optional = true)
-	private Boolean oficial;
+	private Boolean obligatorio;
 
     @Override
 	public int hashCode() {
@@ -71,24 +68,24 @@ public class DiaNoLaboral implements Serializable {
     public DiaNoLaboral() {
 	}
 	
-	public DiaNoLaboral(Integer id, Date fecha, String descripcion, Pais pais, Boolean oficial) {
+	public DiaNoLaboral(Integer id, LocalDate fecha, String descripcion, Pais pais, Boolean oficial) {
 		super();
 		this.id = id;
 		this.fecha = fecha;
 		this.descripcion = descripcion;
 		this.pais = pais;
-        this.oficial = oficial;
+        this.obligatorio = oficial;
 	}
 
     
 	
-	public DiaNoLaboral(Integer id, Date fecha, String descripcion, Integer idPais, String clavePais, String nombrePais, Boolean oficial) {
+	public DiaNoLaboral(Integer id, LocalDate fecha, String descripcion, Integer idPais, String clavePais, String nombrePais, Boolean obligatorio) {
 		super();
 		this.id = id;
 		this.fecha = fecha;
 		this.descripcion = descripcion;
 		this.pais = new Pais(idPais, clavePais, nombrePais);
-        this.oficial = oficial;
+        this.obligatorio = obligatorio;
 	}
 
     public Integer getId() {
@@ -99,11 +96,11 @@ public class DiaNoLaboral implements Serializable {
         this.id = id;
     }
 
-    public Date getFecha() {
+    public LocalDate getFecha() {
         return fecha;
     }
 
-    public void setFecha(Date fecha) {
+    public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
 
@@ -123,14 +120,11 @@ public class DiaNoLaboral implements Serializable {
         this.pais = pais;
     }
 
-    public Boolean getOficial() {
-        return oficial;
+    public Boolean getObligatorio() {
+        return obligatorio;
     }
 
-    public void setOficial(Boolean oficial) {
-        this.oficial = oficial;
+    public void setObligatorio(Boolean obligatorio) {
+        this.obligatorio = obligatorio;
     }
-
-    
-    
 }

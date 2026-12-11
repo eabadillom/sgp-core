@@ -23,7 +23,9 @@ public class RolSistema  implements Serializable{
 	
 	@Override
 	public int hashCode() {
-		return Objects.hash(clave);
+		if(this.clave == null)
+			return System.identityHashCode(this);
+		return Objects.hash(this.clave);
 	}
 
 	@Override
